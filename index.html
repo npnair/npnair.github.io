@@ -177,22 +177,22 @@ const projects = [
    desc:"Scans videos frame by frame for seizure-risk flashing against WCAG limits, with a results dashboard and a Chrome extension.",
    live:"https://npnair.github.io/flashguard", repo:"https://github.com/npnair/flashguard"},
   {name:"Green Bean", art:"greenbean", cat:"sports", tag:"Daily Game · Web App",
-   desc:"A daily NBA guessing game where you name the highlighted player from a blacked-out photo of a famous moment.",
+   desc:"A daily NBA guessing game with three puzzles a day (Easy, Medium, Hard): name the highlighted player or coach from a blacked-out photo of a famous moment, then watch the moment's YouTube highlight. I'm automating the whole daily process, from finding moments to making silhouettes and attaching each clip.",
    live:"https://playgreenbean.com", repo:"https://github.com/npnair/play-green-bean"},
   {name:"NFL 4th Down Audit", art:"nfl4th", cat:"sports", tag:"Data Pipeline · BigQuery · dbt",
-   desc:"Grades about 65,000 coaching 4th down decisions since 2010 on a live BigQuery and dbt pipeline that refreshes twice a week.",
+   desc:"Grades about 65,000 coaching 4th down decisions since 2010 (about 790K plays) by expected points, on a live BigQuery and dbt pipeline that refreshes twice a week.",
    live:"https://nfl-4th-down-audit.streamlit.app/", repo:"https://github.com/npnair/nfl-4th-down-audit"},
   {name:"HumanTune", art:"humantune", cat:"apps", tag:"Chrome Extension",
    desc:"A published Chrome extension that flags AI generated songs on the Spotify web player and lets you block them with one toggle.",
    live:"https://chromewebstore.google.com/detail/humantune-ai-song-blocker/fgjdonodccgeggpkpameolodepgafhef", liveLabel:"Install", repo:"https://github.com/npnair/humantune"},
   {name:"Playoff Line 2027", art:"playoff", cat:"sports", tag:"Prediction Model · GitHub Actions",
-   desc:"Predicts the 2026-27 NBA playoff seeds, play-in teams, and full bracket from daily auto-updated standings and player stats.",
-   live:"", repo:"https://github.com/npnair/nba-playoff-predictor"},
+   desc:"Predicts the 2026-27 NBA standings, playoff seeds, play-in teams and full bracket with player ratings and game-by-game injuries, plus weekly score picks graded against real results. It retunes itself every morning based on its past picks.",
+   live:"https://naveenpnair.com/nba-playoff-predictor/", repo:"https://github.com/npnair/nba-playoff-predictor"},
   {name:"Clipper", art:"clipper", cat:"apps", tag:"Python · Video Processing",
    desc:"Turns YouTube videos or recorded gameplay into ranked vertical Shorts with word-by-word captions by scoring loudness, motion, and speech.",
    live:"", repo:"https://github.com/npnair/shorts-clipper"},
   {name:"Fame vs Game", art:"fame", cat:"sports", tag:"Data Visualization",
-   desc:"Plots NBA players' social media fame against their on-court production to find who is overhyped and who is underrated.",
+   desc:"A quadrant chart of NBA players' fame (Instagram, TikTok and media presence) against their on-court production, to show who's overhyped and who's underrated.",
    live:"https://npnair.github.io/nba-fame-vs-game", repo:"https://github.com/npnair/nba-fame-vs-game"},
   {name:"NBA L2M Whistle", art:"whistle", cat:"sports", tag:"Python · Officiating Data",
    desc:"Uses the NBA's Last Two Minute reports to rank which players get the most and least favorable foul calls in close games.",
@@ -240,11 +240,19 @@ function apply(){
   document.getElementById('empty').style.display = shown ? 'none' : 'block';
 }
 q.addEventListener('input', apply);
+function setCat(c, push){
+  const chips = document.querySelectorAll('.chip');
+  cat = [...chips].some(x => x.dataset.cat===c) ? c : 'all';
+  chips.forEach(x => x.classList.toggle('active', x.dataset.cat===cat));
+  if (push) history.pushState(null, '', '#'+cat);
+  apply();
+}
 document.getElementById('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
-  document.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x===b));
-  cat = b.dataset.cat; apply();
+  setCat(b.dataset.cat, true);
 });
+window.addEventListener('hashchange', () => setCat(location.hash.slice(1), false));
+setCat(location.hash.slice(1), false);
 </script>
 </body>
 </html>
